@@ -11,7 +11,13 @@ function fill(id,all,placeholder,selected){
  if(selected&&[...sel.options].some(o=>o.value===selected))sel.value=selected;
 }
 function controls(args){
- let c=args.get('com')||'',p=geo.c[c]?.[1]||args.get('prov')||'',r=geo.p[p]?.[1]||args.get('reg')||'';
+ let c=args.get('com')||'';
+ const place=args.get('localita');
+ if(!c&&place){
+  const found=Object.entries(geo.c).filter(([,v])=>norm(v[0]).replace(/[^a-z0-9]/g,'')===norm(place).replace(/[^a-z0-9]/g,''));
+  if(found.length===1)c=found[0][0];
+ }
+ let p=geo.c[c]?.[1]||args.get('prov')||'',r=geo.p[p]?.[1]||args.get('reg')||'';
  fill('reg',Object.entries(geo.r),'Tutta Italia',r);
  fill('prov',Object.entries(geo.p).filter(([,v])=>v[1]===r).map(([id,v])=>[id,v[0]]),'Tutte le province',p);byId('prov').disabled=!r;
  fill('com',Object.entries(geo.c).filter(([,v])=>v[1]===p).map(([id,v])=>[id,v[0]]),'Tutti i comuni',c);byId('com').disabled=!p;
