@@ -14,7 +14,7 @@ function render(){
  if(phrase)rows.sort((a,b)=>Number(norm(b.title).includes(phrase))-Number(norm(a.title).includes(phrase)));
  const pages=Math.max(1,Math.ceil(rows.length/20)), page=Math.max(1,Math.min(pages,parseInt(u.searchParams.get('p'),10)||1));
  $('#count').textContent=rows.length.toLocaleString('it-IT')+' risultati';$('#results').replaceChildren();$('#pager').replaceChildren();
- for(const r of rows.slice((page-1)*20,page*20)){let box=el('article',''),h=el('h3',''),a=el('a',r.title);a.href=r.url;h.append(a);box.append(el('small',names[r.kind]+' · '+r.tag),h,el('p',r.detail),el('small',r.source));$('#results').append(box)}
+ for(const r of rows.slice((page-1)*20,page*20)){let box=el('article',''),h=el('h3',''),a=el('a',r.title);a.href='scheda.html?'+new URLSearchParams({tipo:r.kind,id:r.url});h.append(a);box.append(el('small',names[r.kind]+' · '+r.tag),h,el('p',r.detail),el('small',r.source));$('#results').append(box)}
  if(!rows.length)$('#results').append(el('p','Nessun risultato. Prova il nome inglese, un termine più breve o un’altra raccolta.'));
  for(const [label,n] of [['Precedente',page-1],['Successiva',page+1]]){if(n<1||n>pages)continue;const a=el('a',label);const dest=new URL(u);dest.searchParams.set('p',n);a.href=dest.href;a.onclick=e=>{e.preventDefault();history.pushState(null,'',dest);render();$('#count').scrollIntoView()};$('#pager').append(a)}if(rows.length)$('#pager').prepend(el('span','Pagina '+page+' di '+pages));
 }
