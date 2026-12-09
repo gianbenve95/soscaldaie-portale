@@ -1,0 +1,11 @@
+const calcoli=[
+['Energia da potenza e tempo',['Potenza assorbita (kW)','Ore di utilizzo (h)'],(p,h)=>p*h,'kWh','E = P × t. La potenza deve essere costante o media nel periodo.'],
+['Costo variabile dell’elettricità',['Energia (kWh)','Prezzo variabile (€/kWh)'],(e,p)=>e*p,'€','Costo = energia × prezzo unitario. Quote fisse escluse.'],
+['Prezzo medio effettivo',['Totale bolletta (€)','Consumo fatturato (kWh)'],(c,e)=>e>0?c/e:NaN,'€/kWh','Prezzo medio = totale / consumo. Se includi le quote fisse, il risultato le comprende.'],
+['COP misurato della pompa di calore',['Calore utile (kWh termici)','Elettricità consumata (kWh)'],(q,e)=>e>0?q/e:NaN,'','COP = calore utile / elettricità. Usa lo stesso intervallo e lo stesso perimetro di misura.'],
+['Consumo elettrico stimato da SCOP',['Fabbisogno termico stagionale (kWh)','SCOP stagionale'],(q,s)=>s>0?q/s:NaN,'kWh','Elettricità annua stimata = fabbisogno / SCOP. La stima dipende dalle condizioni stagionali.'],
+['Energia per scaldare acqua',['Volume (litri)','Aumento di temperatura (°C)'],(v,d)=>v*d*4.186/3600,'kWh termici','Q = litri × ΔT × 4,186 / 3600. Acqua liquida stimata a 1 kg/litro, senza dispersioni.']];
+const $=s=>document.querySelector(s), sel=$('#operazione'),fields=$('#fields');
+calcoli.forEach(([name],i)=>sel.add(new Option(name,i)));
+function show(){fields.replaceChildren();$('#out').textContent='';let row=calcoli[+sel.value];$('#nota').textContent=row[4];row[1].forEach((name,i)=>{const label=document.createElement('label'),input=document.createElement('input');label.textContent=name;label.style.display='block';input.type='number';input.min='0';input.step='any';input.required=true;label.append(' ',input);fields.append(label)})}
+sel.onchange=show;show();$('#calc').onsubmit=e=>{e.preventDefault();const row=calcoli[+sel.value],vals=[...fields.querySelectorAll('input')].map(i=>i.valueAsNumber),n=row[2](...vals);$('#out').textContent=Number.isFinite(n)?new Intl.NumberFormat('it-IT',{maximumFractionDigits:4}).format(n)+' '+row[3]:'Il denominatore deve essere maggiore di zero.'};
