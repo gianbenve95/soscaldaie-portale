@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright-core');
+(async()=>{const url=process.argv[2];const b=await chromium.launch({executablePath:process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});try{
+ const page=await b.newPage({javaScriptEnabled:false,viewport:{width:390,height:845}});await page.goto(url);await page.getByRole('link',{name:'Sfoglia l’indice alfabetico completo'}).click();await page.getByRole('heading',{name:'Indice alfabetico della biblioteca'}).waitFor();
+ const links=page.locator('main ol li a');assert.equal(await links.count(),101);await links.first().click();assert.equal(await page.locator('article').count(),100);assert.ok((await page.locator('article h2 a').first().getAttribute('href')).startsWith('https://doi.org/'));await page.getByRole('link',{name:'Successiva'}).click();await page.getByRole('heading',{name:'Articoli di ricerca · 2'}).waitFor();console.log('PASS indice HTML a 390 px con JavaScript disattivato, 101 pagine di risultati, fonti e navigazione.');
+}finally{await b.close()}})().catch(e=>{console.error(e.message);process.exitCode=1});
