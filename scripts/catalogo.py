@@ -17,9 +17,9 @@ def articles():
         issn,topic=spec
         cursor="*"; result={}
         for page in range(12):
-            q={"offset":page*250,"rows":250,"sort":"published","order":"desc","filter":"type:journal-article,until-pub-date:2026-12-09","select":"DOI,title,container-title,published,type"}
+            q={"offset":page*250,"rows":250,"sort":"published","order":"desc","filter":"type:journal-article,until-pub-date:2026-12-09","select":"DOI,title,container-title,published,type,author"}
             url="https://api.crossref.org/journals/"+issn+"/works?"+U.urlencode(q)
-            cache=CACHE/(issn+"-"+str(page)+".json")
+            cache=CACHE/(issn+"-autori-"+str(page)+".json")
             if not cache.exists():
                 data=subprocess.check_output(["curl","-fsSL","--retry","3","--max-time","60",url])
                 json.loads(data);cache.write_bytes(data)
@@ -31,6 +31,8 @@ def articles():
                 if len(t)<22 or re.search(r"corri(gend|get)|erratum|retract|editorial|contents|reviewer acknowledg|front matter|preface|withdrawn",t,re.I):continue
                 doi=r["DOI"].lower()
                 result[doi]={"title":t,"url":"https://doi.org/"+U.quote(doi,safe="/:();._-"),"source":r["container-title"][0],"detail":str(r["published"]["date-parts"][0][0])+" · DOI "+doi,"tag":topic}
+                authors=[', '.join(a[k].strip() for k in ('family','given') if a.get(k)) or a.get('name','').strip() for a in r.get('author',[])]
+                if any(authors):result[doi]['autori']=[a for a in authors if a]
             if len(result)>=700:break
             pass
         return list(result.values())

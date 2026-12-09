@@ -11,8 +11,8 @@ async function render(){
  document.title=r.title+' | SOS Caldaie';main.replaceChildren(el('small',kinds[k]+' · '+r.tag),el('h1',r.title),el('p',r.detail),el('p','Fonte: '+r.source));
  const anchor=link({articoli:'Apri l’articolo presso l’editore',strumenti:'Apri il sorgente della revisione indicata',risorse:'Scarica l’archivio ZIP dalla fonte'}[k],r.url);main.append(anchor);
  if(k==='articoli'){
- const [year,doi]=r.detail.split(' · DOI ');main.append(el('h2','Come citare questo articolo'),el('p','Il file RIS contiene titolo, rivista, anno, DOI e indirizzo. Puoi importarlo in un gestore bibliografico e completare gli autori dal record dell’editore.'));
- download('riferimento.ris',['TY  - JOUR','TI  - '+r.title.replace(/\s+/g,' '),'JO  - '+r.source,'PY  - '+year,'DO  - '+doi,'UR  - '+r.url,'ER  - ',''].join('\r\n'),'application/x-research-info-systems','Scarica citazione RIS');
+ const [year,doi]=r.detail.split(' · DOI ');if(r.autori?.length)main.append(el('h2','Autori'),el('p',r.autori.join(' · ')));main.append(el('h2','Come citare questo articolo'),el('p','Il file RIS contiene titolo, rivista, anno, DOI e indirizzo. Include gli autori quando presenti nel record Crossref.'));
+ download('riferimento.ris',['TY  - JOUR','TI  - '+r.title.replace(/\s+/g,' '),...(r.autori||[]).map(name=>'AU  - '+name.replace(/\s+/g,' ')),'JO  - '+r.source,'PY  - '+year,'DO  - '+doi,'UR  - '+r.url,'ER  - ',''].join('\r\n'),'application/x-research-info-systems','Scarica citazione RIS');
  }else if(k==='strumenti'){
  const cls=r.detail.split(' · ').at(-1);if(!/^(?:Buildings|AixLib)(?:\.[A-Za-z_]\w*)+$/.test(cls))return;
  main.append(el('h2','Apri il componente in OpenModelica'),el('p','Installa la libreria nella versione corrispondente al sorgente. Lo script carica la libreria e mostra la definizione del componente. Per i modelli compilabili puoi poi impostare parametri e condizioni al contorno nel tuo progetto.'));

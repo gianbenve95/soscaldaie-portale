@@ -8,7 +8,7 @@ function render(){
  if(!ready)return;
  const u=new URL(location.href), q=u.searchParams.get('q')||'', category=u.searchParams.get('tipo')||'';
  $('#q').value=q;$('#tipo').value=Object.hasOwn(names,category)?category:'';
- const phrase=norm(q);let translation=phrase;for(const [it,en] of Object.entries(aliases))translation=translation.replace(new RegExp('\\b'+it+'\\b','g'),en);
+ const phrase=norm(q.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,''));let translation=phrase;for(const [it,en] of Object.entries(aliases))translation=translation.replace(new RegExp('\\b'+it+'\\b','g'),en);
  const variants=[phrase,translation].filter(Boolean).map(s=>s.split(' '));
  const rows=records.filter(r=>(!$('#tipo').value||r.kind===$('#tipo').value)&&(!variants.length||variants.some(v=>v.every(w=>r.index.includes(w)))));
  if(phrase)rows.sort((a,b)=>Number(norm(b.title).includes(phrase))-Number(norm(a.title).includes(phrase)));
@@ -20,4 +20,4 @@ function render(){
 }
 function update(){const u=new URL(location.href);u.search='';if($('#q').value.trim())u.searchParams.set('q',$('#q').value.trim());if($('#tipo').value)u.searchParams.set('tipo',$('#tipo').value);history.pushState(null,'',u);render()}
 $('#form').onsubmit=e=>{e.preventDefault();update()};$('#tipo').onchange=update;onpopstate=render;
-Promise.all(Object.keys(names).map(async kind=>{const r=await fetch('dati/'+kind+'.json');if(!r.ok)throw Error();return (await r.json()).map(x=>({...x,kind,index:norm([x.title,x.detail,x.source,x.tag].join(' '))}))})).then(groups=>{records=groups.flat();ready=true;render()}).catch(()=>{$('#count').textContent='Catalogo non disponibile. Ricarica la pagina per riprovare.'});
+Promise.all(Object.keys(names).map(async kind=>{const r=await fetch('dati/'+kind+'.json');if(!r.ok)throw Error();return (await r.json()).map(x=>({...x,kind,index:norm([x.title,x.detail,x.source,x.tag,...(x.autori||[])].join(' '))}))})).then(groups=>{records=groups.flat();ready=true;render()}).catch(()=>{$('#count').textContent='Catalogo non disponibile. Ricarica la pagina per riprovare.'});
