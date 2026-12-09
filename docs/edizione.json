@@ -1,0 +1,17 @@
+{
+  "edizione": "2026-12-09",
+  "raccolte": {
+    "articoli.json": {
+      "sha256": "9191fa2f8859b2d2a7c6b3f588d4d6cd2944fb091a594eaef03481b4f122a65f",
+      "voci": 2911
+    },
+    "strumenti.json": {
+      "sha256": "232253b8809728303e00335135bfe5c6060f1295f2c060f0ea2dd9a2b4696917",
+      "voci": 3214
+    },
+    "risorse.json": {
+      "sha256": "ab757611a8f9b57510f6491fa9597397e349f366bec48cc171ebe61c550af2fd",
+      "voci": 3704
+    }
+  }
+}

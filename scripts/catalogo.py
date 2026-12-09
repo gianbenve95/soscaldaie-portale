@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
 CACHE=Path(os.environ["SOS_SOURCE_CACHE"])
-OUT=ROOT/"public/ricerca/dati"
+OUT=Path(os.environ.get("SOS_CATALOG_OUTPUT", ROOT/"docs"/"dati"))
 OUT.mkdir(parents=True,exist_ok=True)
 def write(name,items):
     urls=[r["url"] for r in items]
